@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Janesyn Abit — Data Engineer</title>
-  <meta name="description" content="Janesyn Abit — Data Engineering &amp; Governance. One weather pipeline, five platforms: Databricks, Snowflake, GCP, Azure, AWS.">
+  <meta name="description" content="Janesyn Abit — Senior Data Engineer. One weather pipeline, rebuilt on Databricks, Snowflake and Google Cloud.">
   <link rel="preconnect" href="https://fonts.googleapis.com/">
   <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
   <link href="index_files/css2_TKtT_Ypmw_SZDT_W1X0.css" rel="stylesheet">
@@ -12,6 +12,7 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
+      color-scheme: dark;
       --paper: #12151a;
       --card: #191d24;
       --ink: #e8eaed;
@@ -23,9 +24,31 @@
       --blue-soft: rgba(122, 163, 224, 0.12);
       --bronze: #c89a6a;
       --gold: #d4af4a;
+      --nav-bg: rgba(18, 21, 26, 0.88);
+      --on-blue: #12151a;
+      --link-rule: rgba(122, 163, 224, 0.4);
       --display: 'Archivo Expanded', 'Archivo', system-ui, sans-serif;
       --body: 'Archivo', system-ui, sans-serif;
       --mono: 'IBM Plex Mono', ui-monospace, monospace;
+    }
+
+    /* light theme: applied only when the visitor picks it; dark is the default */
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --paper: #f6f7f9;
+      --card: #ffffff;
+      --ink: #171b21;
+      --dim: #4a5360;
+      --faint: #626c79;
+      --rule: #d5dae1;
+      --rule-soft: #e4e8ed;
+      --blue: #2a5da8;
+      --blue-soft: rgba(42, 93, 168, 0.1);
+      --bronze: #8a5a2b;
+      --gold: #806000;
+      --nav-bg: rgba(246, 247, 249, 0.88);
+      --on-blue: #ffffff;
+      --link-rule: rgba(42, 93, 168, 0.4);
     }
 
     html { scroll-behavior: smooth; }
@@ -39,7 +62,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    ::selection { background: var(--blue); color: #12151a; }
+    ::selection { background: var(--blue); color: var(--on-blue); }
 
     a:focus-visible, button:focus-visible {
       outline: 2px solid var(--blue);
@@ -52,7 +75,7 @@
       position: fixed; top: 0; left: 0; right: 0; z-index: 100;
       display: flex; justify-content: space-between; align-items: center;
       padding: 1.1rem 4rem;
-      background: rgba(18, 21, 26, 0.88);
+      background: var(--nav-bg);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--rule);
     }
@@ -73,6 +96,22 @@
       transition: color 0.2s;
     }
     .nav-links a:hover { color: var(--blue); }
+
+    .nav-right { display: flex; align-items: center; gap: 1.75rem; }
+    .theme-toggle {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: transparent;
+      color: var(--dim);
+      border: 1px solid var(--rule);
+      border-radius: 7px;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .theme-toggle:hover { color: var(--blue); border-color: var(--blue); }
+    .theme-toggle .moon { display: none; }
+    [data-theme="light"] .theme-toggle .sun { display: none; }
+    [data-theme="light"] .theme-toggle .moon { display: block; }
 
     /* ---------- HERO ---------- */
     .hero {
@@ -166,7 +205,7 @@
       color: var(--paper);
       border: 1px solid var(--ink);
     }
-    .btn-primary:hover { background: var(--blue); border-color: var(--blue); color: #12151a; }
+    .btn-primary:hover { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
     .btn-secondary {
       background: transparent;
       color: var(--ink);
@@ -417,7 +456,7 @@
       color: var(--blue);
       text-decoration: none;
       width: fit-content;
-      border-bottom: 1px solid rgba(122, 163, 224, 0.4);
+      border-bottom: 1px solid var(--link-rule);
       padding-bottom: 0.1rem;
       transition: opacity 0.2s;
     }
@@ -576,12 +615,19 @@
       footer { padding: 1.5rem; flex-direction: column; gap: 0.5rem; text-align: center; }
     }
   </style>
+  <script>
+    // Runs before the page paints, so a saved light choice doesn't flash dark first
+    try {
+      if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
+    } catch (e) {}
+  </script>
 </head>
 <body>
 
   <!-- NAV -->
   <nav>
     <a class="nav-logo" href="#">Janesyn Abit</a>
+    <div class="nav-right">
     <ul class="nav-links">
       <li><a href="#about">About</a></li>
       <li><a href="#experience">Experience</a></li>
@@ -590,6 +636,11 @@
       <li><a href="#certifications">Certifications</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme">
+      <svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+      <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
+    </button>
+    </div>
   </nav>
 
   <!-- HERO -->
@@ -604,18 +655,17 @@
         </div>
         <div>
           <div class="identity-name">Janesyn Abit</div>
-          <div class="identity-role">data engineering &amp; governance</div>
+          <div class="identity-role">senior data engineer</div>
         </div>
       </div>
 
       <h1>Turning raw data into reliable infrastructure.</h1>
-      <p class="thesis">one weather pipeline · five platforms · <b>bronze → silver → gold</b> every time</p>
+      <p class="thesis">one weather pipeline · three platforms built, two planned · <b>bronze → silver → gold</b> every time</p>
       <p class="hero-bio">
         Senior Data Engineer with 10+ years of experience designing, 
 orchestrating, and supporting data pipelines and analytical data models.
  Proven track record transforming complex, fragmented data into 
-scalable, reusable datasets using modern ETL tools across multi-cloud 
-environments.
+scalable, reusable datasets so the business can trust its numbers.
       </p>
       <div class="hero-cta">
         <a href="#projects" class="btn btn-primary">See the projects</a>
@@ -630,24 +680,24 @@ environments.
       </div>
       <svg viewBox="0 0 560 210" role="img">
         <title>Monthly average max temperature, NYC — output of the weather pipeline</title>
-        <g stroke="#232933" stroke-width="1">
+        <g style="stroke: var(--rule)" stroke-width="1">
           <line x1="20" y1="30" x2="540" y2="30"></line>
           <line x1="20" y1="65" x2="540" y2="65"></line>
           <line x1="20" y1="100" x2="540" y2="100"></line>
           <line x1="20" y1="135" x2="540" y2="135"></line>
           <line x1="20" y1="170" x2="540" y2="170"></line>
         </g>
-        <g font-family="'IBM Plex Mono', monospace" font-size="9" fill="#6b7480">
+        <g font-family="'IBM Plex Mono', monospace" font-size="9" style="fill: var(--faint)">
           <text x="546" y="33">35°</text>
           <text x="546" y="103">17°</text>
           <text x="546" y="173">0°</text>
         </g>
-        <polygon fill="#7aa3e0" opacity="0.12" points="30,150 75,141 121,122 166,105 212,79 257,54 303,46 348,57 394,70 439,85 485,112 530,148 530,170 30,170"></polygon>
-        <polyline fill="none" stroke="#7aa3e0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="30,150 75,141 121,122 166,105 212,79 257,54 303,46 348,57 394,70 439,85 485,112 530,148"></polyline>
-        <circle cx="303" cy="46" r="3.5" fill="#7aa3e0"></circle>
-        <circle cx="303" cy="46" r="7" fill="#7aa3e0" opacity="0.15"></circle>
-        <text x="303" y="32" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10" fill="#7aa3e0" font-weight="500">31.0°</text>
-        <g font-family="'IBM Plex Mono', monospace" font-size="9" fill="#6b7480" text-anchor="middle">
+        <polygon style="fill: var(--blue)" opacity="0.12" points="30,150 75,141 121,122 166,105 212,79 257,54 303,46 348,57 394,70 439,85 485,112 530,148 530,170 30,170"></polygon>
+        <polyline fill="none" style="stroke: var(--blue)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="30,150 75,141 121,122 166,105 212,79 257,54 303,46 348,57 394,70 439,85 485,112 530,148"></polyline>
+        <circle cx="303" cy="46" r="3.5" style="fill: var(--blue)"></circle>
+        <circle cx="303" cy="46" r="7" style="fill: var(--blue)" opacity="0.15"></circle>
+        <text x="303" y="32" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10" style="fill: var(--blue)" font-weight="500">31.0°</text>
+        <g font-family="'IBM Plex Mono', monospace" font-size="9" style="fill: var(--faint)" text-anchor="middle">
           <text x="30" y="192">J</text><text x="75" y="192">F</text><text x="121" y="192">M</text>
           <text x="166" y="192">A</text><text x="212" y="192">M</text><text x="257" y="192">J</text>
           <text x="303" y="192">J</text><text x="348" y="192">A</text><text x="394" y="192">S</text>
@@ -669,39 +719,31 @@ environments.
     <div class="about-grid fade-up visible">
       <div class="about-text">
         <p>
-          I'm Janesyn Abit, a Data Engineering and Governance Associate 
-Manager with a decade-long career building the backbone of modern data 
-platforms. I specialise in designing end-to-end data pipelines that are 
-resilient, observable, and built to scale.
+          I'm Janesyn Abit, a Senior Data Engineer with 10+ years of experience building data pipelines, warehouse models and reporting platforms across retail, financial-services support and contact centres.
         </p>
         <p>
-          My work sits at the intersection of engineering and governance
- — not just moving data, but ensuring it is trusted, documented, and 
-reusable across the organisation. I've delivered solutions for 
-enterprise clients at both Accenture and Telstra, operating across AWS, 
-Azure, and GCP environments.
+          My work sits at the intersection of engineering and governance — not just moving data, but making sure it is trusted, documented and reusable. I've done that at Telstra, at Accenture and, most recently, leading two data engineers at EviSmart.
         </p>
         <p>
-          I'm passionate about data quality, lineage, and the invisible 
-engineering that makes analytics reliable for everyone downstream.
+          What fascinates me most is turning chaotic data sources into clear business truth that people can act on.
         </p>
       </div>
       <div class="about-focus">
         <div class="focus-item">
           <div class="focus-title">pipeline architecture</div>
-          <div class="focus-desc">Designing scalable batch and streaming pipelines using Spark, Airflow, and dbt across multi-cloud environments.</div>
+          <div class="focus-desc">Building and running batch pipelines with SSIS, Precisely, KNIME and Power Query, and with PySpark and Dataflow in my own projects.</div>
         </div>
         <div class="focus-item">
           <div class="focus-title">data governance</div>
-          <div class="focus-desc">Implementing data catalogues, lineage tracking, and quality frameworks that build trust in enterprise data assets.</div>
+          <div class="focus-desc">Applying DAMA-DMBOK stewardship, data quality standards and data contracts, so people know which number to trust.</div>
         </div>
         <div class="focus-item">
           <div class="focus-title">analytical modelling</div>
-          <div class="focus-desc">Transforming fragmented source data into clean, reusable dimensional models and Snowflake data warehouses.</div>
+          <div class="focus-desc">Turning fragmented source data into clean, reusable dimensional models and Power BI semantic models.</div>
         </div>
         <div class="focus-item">
           <div class="focus-title">cloud engineering</div>
-          <div class="focus-desc">Deploying and optimising data infrastructure on AWS, Azure, and GCP — selecting the right tool for the workload.</div>
+          <div class="focus-desc">Rebuilding the same pipeline on Databricks, Snowflake and Google Cloud to compare them directly. Azure and AWS are next.</div>
         </div>
       </div>
     </div>
@@ -716,50 +758,58 @@ engineering that makes analytics reliable for everyone downstream.
     <div class="experience-list">
       <div class="exp-item fade-up visible">
         <div class="exp-meta">
-          <div class="exp-company">Accenture</div>
-          <div class="exp-period">senior role</div>
+          <div class="exp-company">EviSmart</div>
+          <div class="exp-period">sep 2026 – present</div>
         </div>
         <div class="exp-content">
-          <div class="exp-role">Business Specialist / Data Engineer</div>
+          <div class="exp-role">First Principles Engineer – Data Infrastructure (Lead Data Engineer)</div>
           <p class="exp-desc">
-            Designed and maintained enterprise-grade data pipelines for 
-large-scale clients, delivering end-to-end ETL solutions across cloud 
-platforms. Collaborated with business stakeholders to translate complex 
-requirements into scalable data models and governance frameworks. Led 
-data quality initiatives and contributed to the implementation of data 
-cataloguing and lineage tooling.
+            Led two data engineers and gave technical direction to a data analyst. Led the fix for a long-standing application slowness issue, using a benchmark of real requests to make the case for a database switchover. Designed and documented a medallion warehouse architecture, and introduced pull-request review for high-impact pipeline changes.
           </p>
           <div class="exp-tags">
-            <span class="tag">Python</span>
-            <span class="tag">SQL</span>
-            <span class="tag">Spark</span>
-            <span class="tag">Azure</span>
-            <span class="tag">Databricks</span>
-            <span class="tag">dbt</span>
+            <span class="tag">Data Architecture</span>
+            <span class="tag">Data Modelling</span>
+            <span class="tag">Performance Benchmarking</span>
+            <span class="tag">Data Governance</span>
+            <span class="tag">Team Leadership</span>
+          </div>
+        </div>
+      </div>
+      <div class="exp-item fade-up visible">
+        <div class="exp-meta">
+          <div class="exp-company">Accenture</div>
+          <div class="exp-period">apr 2025 – sep 2026</div>
+        </div>
+        <div class="exp-content">
+          <div class="exp-role">Data Engineer, Associate Manager</div>
+          <p class="exp-desc">
+            Led requirements and KPI definition for a new Google Cloud analytics platform, and mapped the client’s upstream data sources. Before that, worked as Business Specialist / Data Engineering on a Power BI retail scorecard used by 5,000+ people across 250+ stores, unifying its quarterly models into one continuous dataset.
+          </p>
+          <div class="exp-tags">
+            <span class="tag">Power BI</span>
+            <span class="tag">Power Query</span>
+            <span class="tag">DAX</span>
+            <span class="tag">Data Modelling</span>
+            <span class="tag">GCP (requirements &amp; source mapping)</span>
           </div>
         </div>
       </div>
       <div class="exp-item fade-up visible">
         <div class="exp-meta">
           <div class="exp-company">Telstra</div>
-          <div class="exp-period">senior role</div>
+          <div class="exp-period">aug 2015 – apr 2025</div>
         </div>
         <div class="exp-content">
-          <div class="exp-role">Business Specialist / Data Engineer</div>
+          <div class="exp-role">Business Specialist / Reporting &amp; Performance (Data Engineer Focus)</div>
           <p class="exp-desc">
-            Supported and extended Telstra's core data platform, 
-building reliable pipelines that served analytical and operational 
-consumers. Worked across data ingestion, transformation, and serving 
-layers — ensuring SLA compliance, pipeline observability, and data 
-integrity at enterprise scale. Contributed to data governance policies 
-and metadata management practices.
+            Led development of an integrated sales data platform for contact centres across Australia and offshore partners. Reconciled legacy and new systems into one trusted sales view during an enterprise migration, orchestrated the ETL pipelines behind it, and mentored analysts and junior engineers.
           </p>
           <div class="exp-tags">
-            <span class="tag">Snowflake</span>
-            <span class="tag">Airflow</span>
-            <span class="tag">AWS</span>
-            <span class="tag">GCP</span>
-            <span class="tag">Python</span>
+            <span class="tag">SSIS</span>
+            <span class="tag">Precisely (D360)</span>
+            <span class="tag">KNIME</span>
+            <span class="tag">Power Query</span>
+            <span class="tag">Power BI</span>
             <span class="tag">SQL</span>
           </div>
         </div>
@@ -777,53 +827,54 @@ and metadata management practices.
       <div class="skill-group">
         <div class="skill-group-title">languages</div>
         <ul class="skill-list">
-          <li>Python</li>
           <li>SQL</li>
-          <li>Bash / Shell</li>
-          <li>YAML / JSON</li>
+          <li>Python / PySpark</li>
+          <li>DAX / MDX</li>
         </ul>
       </div>
       <div class="skill-group">
-        <div class="skill-group-title">data processing</div>
+        <div class="skill-group-title">pipelines &amp; ETL</div>
         <ul class="skill-list">
-          <li>Apache Spark</li>
+          <li>SSIS</li>
+          <li>Precisely (D360)</li>
+          <li>KNIME</li>
+          <li>Power Query</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <div class="skill-group-title">platforms &amp; warehousing</div>
+        <ul class="skill-list">
+          <li>Microsoft SQL Server</li>
           <li>Databricks</li>
-          <li>dbt (data build tool)</li>
-          <li>Apache Airflow</li>
-        </ul>
-      </div>
-      <div class="skill-group">
-        <div class="skill-group-title">cloud platforms</div>
-        <ul class="skill-list">
-          <li>AWS (S3, Glue, Redshift)</li>
-          <li>Azure (ADF, Synapse, ADLS)</li>
-          <li>GCP (BigQuery, Dataflow)</li>
-        </ul>
-      </div>
-      <div class="skill-group">
-        <div class="skill-group-title">data warehousing</div>
-        <ul class="skill-list">
           <li>Snowflake</li>
-          <li>Azure Synapse</li>
-          <li>Amazon Redshift</li>
-          <li>Google BigQuery</li>
+          <li>Google Cloud (BigQuery, Dataflow)</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <div class="skill-group-title">BI &amp; modelling</div>
+        <ul class="skill-list">
+          <li>Power BI semantic models</li>
+          <li>Row-level security</li>
+          <li>Dimensional modelling</li>
+          <li>Medallion architecture</li>
         </ul>
       </div>
       <div class="skill-group">
         <div class="skill-group-title">governance &amp; quality</div>
         <ul class="skill-list">
-          <li>Data Cataloguing</li>
-          <li>Lineage Tracking</li>
-          <li>Data Quality Frameworks</li>
-          <li>Metadata Management</li>
+          <li>DAMA-DMBOK stewardship</li>
+          <li>Data quality standards</li>
+          <li>Data contracts (ODPS)</li>
+          <li>Change-impact assessment</li>
         </ul>
       </div>
       <div class="skill-group">
-        <div class="skill-group-title">visualisation &amp; BI</div>
+        <div class="skill-group-title">currently learning</div>
         <ul class="skill-list">
-          <li>Power BI</li>
-          <li>Microsoft SQL Server</li>
-          <li>Azure Database Admin</li>
+          <li>Apache Airflow</li>
+          <li>dbt</li>
+          <li>AWS (S3, Glue, Redshift)</li>
+          <li>Azure Data Factory &amp; Synapse</li>
         </ul>
       </div>
     </div>
@@ -836,10 +887,7 @@ and metadata management practices.
       <span class="sec-rule"></span>
     </div>
     <p class="projects-intro fade-up visible">
-      <b>One weather pipeline, rebuilt on five platforms.</b> Same 
-public dataset, same Bronze → Silver → Gold medallion architecture, 
-different runtime every time — so the platforms can be compared 
-directly, free tier to free tier.
+      <b>One weather pipeline, rebuilt platform by platform.</b> Public weather data and the same Bronze → Silver → Gold medallion architecture, on a different runtime every time, so the platforms can be compared directly. Three are built; Azure and AWS are planned.
     </p>
 
     <div class="fade-up visible">
@@ -924,7 +972,7 @@ from cloud IP ranges.
           </a>
         </div>
         <div class="project-card queued">
-          <span class="card-status queued-s"><span class="dot"></span>queued</span>
+          <span class="card-status queued-s"><span class="dot"></span>planned</span>
           <div class="card-num">project 04</div>
           <div class="card-title">Weather Pipeline — Azure</div>
           <p class="card-desc">
@@ -938,7 +986,7 @@ from cloud IP ranges.
           </div>
         </div>
         <div class="project-card queued">
-          <span class="card-status queued-s"><span class="dot"></span>queued</span>
+          <span class="card-status queued-s"><span class="dot"></span>planned</span>
           <div class="card-num">project 05</div>
           <div class="card-title">Weather Pipeline — AWS</div>
           <p class="card-desc">
@@ -1033,7 +1081,7 @@ governance, pipeline reliability, or cloud architecture are at the core.
   <!-- FOOTER -->
   <footer>
     <p>© 2026 Janesyn Abit. All rights reserved.</p>
-    <p>data engineering &amp; governance associate manager</p>
+    <p>senior data engineer</p>
   </footer>
 
   <script>
@@ -1046,6 +1094,18 @@ governance, pipeline reliability, or cloud architecture are at the core.
     }, { threshold: 0.1 });
 
     document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    // Theme toggle: dark by default, remembers the visitor's choice
+    const themeButton = document.getElementById('theme-toggle');
+    const isLight = () => document.documentElement.dataset.theme === 'light';
+    const labelButton = () => themeButton.setAttribute('aria-label', isLight() ? 'Switch to dark theme' : 'Switch to light theme');
+    themeButton.addEventListener('click', () => {
+      if (isLight()) delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = 'light';
+      try { localStorage.setItem('theme', isLight() ? 'light' : 'dark'); } catch (e) {}
+      labelButton();
+    });
+    labelButton();
   </script>
 
 
